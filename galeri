@@ -1,0 +1,101 @@
+<?php
+    //cek session
+    if(empty($_SESSION['admin'])){
+        $_SESSION['err'] = '<center>Anda harus login terlebih dahulu!</center>';
+        header("Location: ./");
+        die();
+    } else {
+
+        if($_SESSION['admin'] != 1 AND $_SESSION['admin'] != 3){
+            echo '<script language="javascript">
+                    window.alert("ERROR! Anda tidak memiliki hak akses untuk membuka halaman ini");
+                    window.location.href="./logout.php";
+                  </script>';
+        } else {
+?>
+
+<!-- Row Start -->
+<div class="row">
+    <!-- Secondary Nav START -->
+    <div class="col s12">
+        <div class="z-depth-1">
+            <nav class="secondary-nav">
+                <div class="nav-wrapper blue-grey darken-1">
+                    <div class="col m7">
+                        <ul class="left">
+                            <li class="waves-effect waves-light hide-on-small-only"><a href="?page=gsantri" class="judul"><i class="material-icons">child_care</i> Galeri Santri Baru</a></li>
+                        </ul>
+                    </div>
+            </nav>
+        </div>
+    <!-- Secondary Nav END -->
+</div>
+<!-- Row END -->
+
+<?php
+    if(isset($_REQUEST['submit'])){
+        $cari = mysqli_real_escape_string($config, $_REQUEST['cari']);
+        echo '
+        <div class="col s12" style="margin-top: -18px;">
+            <div class="card blue lighten-5">
+                <div class="card-content">
+                <p class="description">Hasil pencarian untuk kata kunci <strong>"'.stripslashes($cari).'"</strong><span class="right"><a href="?page=gsantri"><i class="material-icons md-36" style="color: #333;">clear</i></a></span></p>
+                </div>
+        </div>';
+        
+        $query = mysqli_query($config, "SELECT * FROM tbl_arsip_santri WHERE nama LIKE '%$cari%' OR nik LIKE '%$cari%' ORDER BY id_santri DESC");
+    } else {
+        $query = mysqli_query($config, "SELECT * FROM tbl_arsip_santri ORDER BY id_santri DESC");
+    }
+?>
+
+<!-- Row form Start -->
+<div class="row jarak-form">
+    <div class="col m12" id="colres">
+        <?php
+        if(mysqli_num_rows($query) > 0){
+            echo '<div class="row">';
+            $no = 1;
+            while($row = mysqli_fetch_array($query)){
+                echo '
+                <div class="col s12 m4">
+                    <div class="card small">
+                        <div class="card-image">';
+                if(!empty($row['file'])){
+                    $ext = pathinfo($row['file'], PATHINFO_EXTENSION);
+                    if(in_array($ext, array('jpg','jpeg','png','gif'))){
+                        echo '<img src="upload/santri/'.$row['file'].'" style="height: 200px;">';
+                    } else {
+                        echo '<img src="asset/img/pdf.png" style="height: 200px;">';
+                    }
+                } else {
+                    echo '<img src="asset/img/no-image.png" style="height: 200px;">';
+                }
+                echo '
+                            <span class="card-title">'.$row['nama'].'</span>
+                        </div>
+                        <div class="card-content">
+                            <p><strong>NIK:</strong> '.$row['nik'].'</p>
+                            <p><strong>Tempat/Tgl Lahir:</strong> '.$row['tempat_lahir'].', '.$row['tgl_lahir'].'</p>
+                            <p><strong>Nama Orang Tua:</strong> '.$row['nama_ortu'].'</p>
+                        </div>
+                        <div class="card-action">';
+                if(!empty($row['file'])){
+                    echo '<a href="upload/santri/'.$row['file'].'" target="_blank" class="blue-text"><i class="material-icons">visibility</i> Lihat File</a>';
+                }
+                echo '
+                        </div>
+                </div>';
+            }
+            echo '</div>';
+        } else {
+            echo '<div class="card-panel yellow lighten-4"><p class="center"><i class="material-icons">info</i> <strong>Tidak ada data Santi Baru</strong></p></div>';
+        }
+        ?>
+    </div>
+<!-- Row form END -->
+
+<?php
+        }
+    }
+?>
